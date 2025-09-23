@@ -67,6 +67,11 @@ public class ChessPiece {
         return moveCalculator.calculate(board, this, myPosition);
     }
 
+    public static boolean validPosition(int row, int col) {
+        return row <=8 && row > 0 && col <=8 && col > 0;
+    }
+
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) {
@@ -79,5 +84,14 @@ public class ChessPiece {
     @Override
     public int hashCode() {
         return Objects.hash(pieceColor, type);
+    }
+
+    @Override
+    public String toString() {
+        return "ChessPiece{" +
+                "pieceColor=" + pieceColor +
+                ", type=" + type +
+                ", moveCalculator=" + moveCalculator +
+                '}';
     }
 }

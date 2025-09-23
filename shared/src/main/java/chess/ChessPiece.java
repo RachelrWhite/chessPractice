@@ -1,7 +1,8 @@
 package chess;
 
-import java.util.*;
+import chess.piecemoves.*;
 
+import java.util.*;
 /**
  * Represents a single chess piece
  * <p>
@@ -10,19 +11,6 @@ import java.util.*;
  */
 public class ChessPiece {
 
-    private final ChessGame.TeamColor pieceColor;
-    private final PieceType type;
-
-    public ChessPiece(ChessGame.TeamColor pieceColor, ChessPiece.PieceType type) {
-        this.pieceColor = pieceColor;
-        this.type = type;
-
-
-    }
-
-    /**
-     * The various different chess piece options
-     */
     public enum PieceType {
         KING,
         QUEEN,
@@ -31,6 +19,28 @@ public class ChessPiece {
         ROOK,
         PAWN
     }
+    private final ChessGame.TeamColor pieceColor;
+    private final PieceType type;
+    private MoveCalculator moveCalculator;
+
+    public ChessPiece(ChessGame.TeamColor pieceColor, ChessPiece.PieceType type) {
+        this.pieceColor = pieceColor;
+        this.type = type;
+
+        this.moveCalculator = switch (this.type) {
+            case PAWN -> new PawnMovesCalculator();
+            case ROOK -> new RookMovesCalculator();
+            case BISHOP -> new BishopMovesCalculator();
+            case KING -> new KingMovesCalculator();
+            case QUEEN -> new QueenMovesCalculator();
+            case KNIGHT -> new KnightMovesCalculator();
+        };
+
+    }
+
+    /**
+     * The various different chess piece options
+     */
 
     /**
      * @return Which team this chess piece belongs to
@@ -54,6 +64,20 @@ public class ChessPiece {
      * @return Collection of valid moves
      */
     public Collection<ChessMove> pieceMoves(ChessBoard board, ChessPosition myPosition) {
-        throw new RuntimeException("Not implemented");
+        return moveCalculator.calculate(board, this, myPosition);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        ChessPiece that = (ChessPiece) o;
+        return pieceColor == that.pieceColor && type == that.type;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(pieceColor, type);
     }
 }
